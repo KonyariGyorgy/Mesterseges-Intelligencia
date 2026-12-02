@@ -1,7 +1,12 @@
+import numpy as np
+import random
+
+
 # SEARCHES
 # Minimax search
 def minimax_search(state, game):
-    player = game.next_player(state)
+    player = game.next(state)
+
     # define labels on each level of the tree
     def max_value(state):
         if game.is_leaf(state):
@@ -20,9 +25,9 @@ def minimax_search(state, game):
 
 
 def alfabeta_search(state, game, d=4, cut_test=None, expand=None):
-    player = game.next_player(state)
-
     """Search game tree until defined depth"""
+    player = game.next(state)
+
     def max_value(state, alfa, beta, depth):
         if cut_test(state, depth):
             return expand(state)
@@ -56,3 +61,24 @@ def alfabeta_search(state, game, d=4, cut_test=None, expand=None):
             alfa = v
             best_step = a
     return best_step
+
+
+class QLearningAgent:   # ezt kell megtanulni
+    def __init__(self, n_states, n_actions, learning_rate):
+        self.n_states = n_states
+        self.n_actions = n_actions
+        self.learning_rate = learning_rate
+
+        self.q_table = np.zeros((n_states, n_actions))
+    
+    def act(self, state, epsilon):
+        random_val = random.uniform(0,1)
+
+        if random_val < epsilon:
+            return random.randint(1, self.n_actions - 1)
+        return np.argmax(self.q_table[state])
+    
+    def learn(self, state, action, reward, new_state, gamma):
+        new_estimate = reward + gamma * max(self.q_table[new_state])
+
+        self.q_table[state][action] += self.learning_rate * (new_estimate - self.q_table[state][action])
